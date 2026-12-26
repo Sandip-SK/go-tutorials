@@ -15,11 +15,12 @@ func CheckPort(s Service) error {
 	return errors.New("Invalid Port")
 }
 
-func (s Service) GetAddress() string {
-	if CheckPort(s) == nil{
-		return s.Host + ":" + fmt.Sprintf("%d", s.Port)
+func (s Service) GetAddress() (string, error) {
+	result := CheckPort(s)
+	if result == nil{
+		return s.Host + ":" + fmt.Sprintf("%d", s.Port), nil
 	} else {
-		return CheckPort(s).Error()
+		return "", result
 	}
 }
 
@@ -27,6 +28,12 @@ func printService(s Service) {
 	fmt.Println("Service Name: ", s.Name)
 	fmt.Println("Service Host: ", s.Host)
 	fmt.Println("Service Port: ", s.Port)
+	address, err := s.GetAddress()
+	if err == nil {
+		fmt.Println("Service Address: ", address)
+	} else {
+		fmt.Println("Error getting service address: ", err)
+	}
 	if s.Status {
 		fmt.Println("Service Status: Active")
 	}
